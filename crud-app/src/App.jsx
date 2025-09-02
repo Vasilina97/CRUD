@@ -1,7 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import PostList from './components/PostList';
 import PostCreate from './components/PostCreate';
-import PostView from './components/PostView';
+import Post from './components/Post';
 import './App.css';
 
 function App() {
@@ -11,7 +11,7 @@ function App() {
         <Routes>
           <Route path="/" element={<PostList />} />
           <Route path="/posts/new" element={<PostCreate />} />
-          <Route path="/posts/:id" element={<PostView />} />
+          <Route path="/posts/:id" element={<Post />} />
         </Routes>
       </div>
     </Router>

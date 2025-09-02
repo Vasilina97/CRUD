@@ -1,9 +1,11 @@
+
 .post-view {
   display: flex;
   justify-content: center;
   align-items: flex-start;
   min-height: 100vh;
   padding: 40px 20px;
+  background-color: #f0f2f5;
 }
 
 .view-card {
@@ -22,7 +24,7 @@
   border-bottom: 1px solid #e4e6eb;
 }
 
-.author-info .author-avatar {
+.author-avatar {
   width: 50px;
   height: 50px;
   border-radius: 50%;
@@ -36,6 +38,7 @@
 .author-name {
   font-weight: 600;
   color: #1c1e21;
+  margin-bottom: 4px;
 }
 
 .post-date {
@@ -53,6 +56,7 @@
   line-height: 1.4;
   font-size: 16px;
   color: #1c1e21;
+  word-wrap: break-word;
 }
 
 .view-actions {
@@ -67,6 +71,8 @@
   border-radius: 6px;
   font-weight: 600;
   cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.2s;
 }
 
 .edit-btn {
@@ -74,7 +80,7 @@
   color: #1877f2;
 }
 
-.edit-btn:hover {
+.edit-btn:hover:not(:disabled) {
   background-color: #dbe7f2;
 }
 
@@ -83,8 +89,13 @@
   color: #f02849;
 }
 
-.delete-btn:hover {
+.delete-btn:hover:not(:disabled) {
   background-color: #ffe6e6;
+}
+
+.edit-btn:disabled, .delete-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .edit-mode {
@@ -101,11 +112,18 @@
   min-height: 120px;
   margin-bottom: 16px;
   box-sizing: border-box;
+  font-family: inherit;
 }
 
 .edit-input:focus {
   outline: none;
   border-color: #1877f2;
+  box-shadow: 0 0 0 2px rgba(24, 119, 242, 0.2);
+}
+
+.edit-input:disabled {
+  background-color: #f0f2f5;
+  cursor: not-allowed;
 }
 
 .edit-actions {
@@ -120,6 +138,7 @@
   border-radius: 6px;
   font-weight: 600;
   cursor: pointer;
+  font-size: 14px;
 }
 
 .save-btn {
@@ -127,20 +146,41 @@
   color: white;
 }
 
-.save-btn:disabled {
-  background-color: #e4e6eb;
-  cursor: not-allowed;
+.save-btn:hover:not(:disabled) {
+  background-color: #166fe5;
 }
 
-.save-btn:not(:disabled):hover {
-  background-color: #166fe5;
+.save-btn:disabled {
+  background-color: #e4e6eb;
+  color: #bcc0c4;
+  cursor: not-allowed;
 }
 
 .cancel-btn {
   background-color: #e4e6eb;
   color: #4b4f56;
+  width: 40px;
 }
 
-.cancel-btn:hover {
+.cancel-btn:hover:not(:disabled) {
   background-color: #d8dadf;
+}
+
+.cancel-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.back-btn {
+  padding: 10px 20px;
+  background-color: #1890ff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  margin: 10px 5px;
+}
+
+.back-btn:hover {
+  background-color: #40a9ff;
 }

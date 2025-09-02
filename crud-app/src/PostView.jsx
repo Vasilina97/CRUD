@@ -1,15 +1,16 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import './PostView.css';
+import './Post.css';
 
-const PostView = () => {
+const Post = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [post, setPost] = useState(null);
+  const [editContent, setEditContent] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [isEditing, setIsEditing] = useState(false);
-  const [editContent, setEditContent] = useState('');
+  const [operationLoading, setOperationLoading] = useState(false);
 
   useEffect(() => {
     fetchPost();
@@ -18,10 +19,11 @@ const PostView = () => {
   const fetchPost = async () => {
     try {
       setLoading(true);
+      setError('');
       const response = await fetch(`http://localhost:7070/posts/${id}`);
       
       if (!response.ok) {
-        throw new Error('Post not found');
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
       
       const data = await response.json();
@@ -29,33 +31,46 @@ const PostView = () => {
       setEditContent(data.content);
     } catch (err) {
       setError(err.message);
+      console.error('Error fetching post:', err);
     } finally {
       setLoading(false);
     }
   };
 
   const handleDelete = async () => {
-    if (!window.confirm('Are you sure you want to delete this post?')) return;
+    if (!window.confirm('Вы уверены, что хотите удалить этот пост?')) {
+      return;
+    }
 
+    setOperationLoading(true);
+    
     try {
       const response = await fetch(`http://localhost:7070/posts/${id}`, {
         method: 'DELETE',
       });
 
       if (!response.ok) {
-        throw new Error('Failed to delete post');
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
 
       navigate('/');
-    } catch (error) {
-      console.error('Error deleting post:', error);
-      alert('Failed to delete post');
+    } catch (err) {
+      setError('Ошибка при удалении: ' + err.message);
+      console.error('Error deleting post:', err);
+    } finally {
+      setOperationLoading(false);
     }
   };
 
   const handleSaveEdit = async () => {
-    if (!editContent.trim()) return;
+    if (!editContent.trim()) {
+      setError('Поле не может быть пустым');
+      return;
+    }
 
+    setOperationLoading(true);
+    setError('');
+    
     try {
       const response = await fetch(`http://localhost:7070/posts/${id}`, {
         method: 'PUT',
@@ -69,39 +84,73 @@ const PostView = () => {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to update post');
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
 
       const updatedPost = await response.json();
       setPost(updatedPost);
       setIsEditing(false);
-    } catch (error) {
-      console.error('Error updating post:', error);
-      alert('Failed to update post');
+    } catch (err) {
+      setError('Ошибка при сохранении: ' + err.message);
+      console.error('Error updating post:', err);
+    } finally {
+      setOperationLoading(false);
     }
   };
 
   const handleCancelEdit = () => {
     setEditContent(post.content);
     setIsEditing(false);
+    setError('');
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleString();
+    return new Date(dateString).toLocaleString('ru-RU');
   };
 
-  if (loading) return <div className="loading">Loading...</div>;
-  if (error) return <div className="error">Error: {error}</div>;
-  if (!post) return <div className="error">Post not found</div>;
+  if (loading) {
+    return (
+      <div className="post-view">
+        <div className="loading">Загрузка поста...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="post-view">
+        <div className="error">Ошибка: {error}</div>
+        <button onClick={fetchPost} className="retry-btn">
+          Попробовать снова
+        </button>
+        <button onClick={() => navigate('/')} className="back-btn">
+          На главную
+        </button>
+      </div>
+    );
+  }
+
+  if (!post) {
+    return (
+      <div className="post-view">
+        <div className="error">Пост не найден</div>
+        <button onClick={() => navigate('/')} className="back-btn">
+          На главную
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="post-view">
       <div className="view-card">
         <div className="card-header">
-          <h2>{isEditing ? 'Edit Post' : 'Post'}</h2>
+          <h2>{isEditing ? 'Редактировать пост' : 'Просмотр поста'}</h2>
           <button 
             className="close-btn"
             onClick={() => navigate('/')}
+            disabled={operationLoading}
+            type="button"
           >
             ×
           </button>
@@ -114,7 +163,7 @@ const PostView = () => {
             className="author-avatar"
           />
           <div className="author-details">
-            <span className="author-name">User</span>
+            <span className="author-name">Пользователь</span>
             <span className="post-date">{formatDate(post.created)}</span>
           </div>
         </div>
@@ -126,18 +175,21 @@ const PostView = () => {
               onChange={(e) => setEditContent(e.target.value)}
               className="edit-input"
               rows={4}
+              disabled={operationLoading}
             />
+            {error && <div className="error-message">{error}</div>}
             <div className="edit-actions">
               <button 
                 onClick={handleSaveEdit}
                 className="save-btn"
-                disabled={!editContent.trim()}
+                disabled={!editContent.trim() || operationLoading}
               >
-                Сохранить
+                {operationLoading ? 'Сохранение...' : 'Сохранить'}
               </button>
               <button 
                 onClick={handleCancelEdit}
                 className="cancel-btn"
+                disabled={operationLoading}
               >
                 ×
               </button>
@@ -152,14 +204,16 @@ const PostView = () => {
               <button 
                 onClick={() => setIsEditing(true)}
                 className="edit-btn"
+                disabled={operationLoading}
               >
                 Редактировать
               </button>
               <button 
                 onClick={handleDelete}
                 className="delete-btn"
+                disabled={operationLoading}
               >
-                Удалить
+                {operationLoading ? 'Удаление...' : 'Удалить'}
               </button>
             </div>
           </div>
@@ -169,4 +223,4 @@ const PostView = () => {
   );
 };
 
-export default PostView;
+export default Post;

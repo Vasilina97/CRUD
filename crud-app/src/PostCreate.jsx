@@ -1,14 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './PostCreate.css';
 
 const PostCreate = () => {
   const [content, setContent] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const navigate = useNavigate();
 
-  // Загрузка черновика из localStorage
-  useState(() => {
+  useEffect(() => {
     const draft = localStorage.getItem('postDraft');
     if (draft) {
       setContent(draft);
@@ -18,9 +18,14 @@ const PostCreate = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if (!content.trim()) return;
+    if (!content.trim()) {
+      setError('Поле не может быть пустым');
+      return;
+    }
 
     setLoading(true);
+    setError('');
+    
     try {
       const response = await fetch('http://localhost:7070/posts', {
         method: 'POST',
@@ -34,21 +39,20 @@ const PostCreate = () => {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to create post');
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      // Очищаем черновик
       localStorage.removeItem('postDraft');
       navigate('/');
-    } catch (error) {
-      console.error('Error creating post:', error);
+    } catch (err) {
+      setError('Ошибка при создании поста: ' + err.message);
+      console.error('Error creating post:', err);
     } finally {
       setLoading(false);
     }
   };
 
   const handleCancel = () => {
-    // Сохраняем в localStorage как черновик
     if (content.trim()) {
       localStorage.setItem('postDraft', content);
     } else {
@@ -59,17 +63,19 @@ const PostCreate = () => {
 
   const handleChange = (e) => {
     setContent(e.target.value);
+    if (error) setError('');
   };
 
   return (
     <div className="post-create">
       <div className="create-card">
         <div className="card-header">
-          <h2>Create Post</h2>
+          <h2>Создать пост</h2>
           <button 
             className="close-btn"
             onClick={handleCancel}
             disabled={loading}
+            type="button"
           >
             ×
           </button>
@@ -82,17 +88,19 @@ const PostCreate = () => {
               alt="Author" 
               className="author-avatar"
             />
-            <span className="author-name">User</span>
+            <span className="author-name">Пользователь</span>
           </div>
           
           <textarea
             value={content}
             onChange={handleChange}
-            placeholder="What's on your mind?"
+            placeholder="Что у вас нового?"
             className="content-input"
             disabled={loading}
             rows={4}
           />
+          
+          {error && <div className="error-message">{error}</div>}
           
           <div className="form-actions">
             <button 
@@ -100,7 +108,7 @@ const PostCreate = () => {
               className="publish-btn"
               disabled={!content.trim() || loading}
             >
-              {loading ? 'Publishing...' : 'Опубликовать'}
+              {loading ? 'Публикация...' : 'Опубликовать'}
             </button>
           </div>
         </form>
