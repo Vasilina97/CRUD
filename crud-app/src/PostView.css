@@ -1,0 +1,146 @@
+.post-view {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 40px 20px;
+}
+
+.view-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  width: 100%;
+  max-width: 600px;
+}
+
+.author-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid #e4e6eb;
+}
+
+.author-info .author-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+}
+
+.author-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.author-name {
+  font-weight: 600;
+  color: #1c1e21;
+}
+
+.post-date {
+  font-size: 12px;
+  color: #65676b;
+}
+
+.post-content {
+  padding: 16px;
+  border-bottom: 1px solid #e4e6eb;
+}
+
+.post-content p {
+  margin: 0;
+  line-height: 1.4;
+  font-size: 16px;
+  color: #1c1e21;
+}
+
+.view-actions {
+  padding: 16px;
+  display: flex;
+  gap: 12px;
+}
+
+.edit-btn, .delete-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-btn {
+  background-color: #e7f3ff;
+  color: #1877f2;
+}
+
+.edit-btn:hover {
+  background-color: #dbe7f2;
+}
+
+.delete-btn {
+  background-color: #fff4f4;
+  color: #f02849;
+}
+
+.delete-btn:hover {
+  background-color: #ffe6e6;
+}
+
+.edit-mode {
+  padding: 16px;
+}
+
+.edit-input {
+  width: 100%;
+  border: 1px solid #dddfe2;
+  border-radius: 4px;
+  padding: 12px;
+  font-size: 16px;
+  resize: vertical;
+  min-height: 120px;
+  margin-bottom: 16px;
+  box-sizing: border-box;
+}
+
+.edit-input:focus {
+  outline: none;
+  border-color: #1877f2;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.save-btn, .cancel-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.save-btn {
+  background-color: #1877f2;
+  color: white;
+}
+
+.save-btn:disabled {
+  background-color: #e4e6eb;
+  cursor: not-allowed;
+}
+
+.save-btn:not(:disabled):hover {
+  background-color: #166fe5;
+}
+
+.cancel-btn {
+  background-color: #e4e6eb;
+  color: #4b4f56;
+}
+
+.cancel-btn:hover {
+  background-color: #d8dadf;
+}
